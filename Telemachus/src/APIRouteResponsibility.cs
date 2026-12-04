@@ -81,6 +81,12 @@ namespace Telemachus
                 results["error"] = "Unknown API key: " + apiString;
                 response.StatusCode = 404;
             }
+            // FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md
+            catch (KSPAPIBase.CommandRefused ex)
+            {
+                results["error"] = ex.Message;
+                response.StatusCode = 403;
+            }
             catch (Exception ex)
             {
                 results["error"] = ex.Message;

@@ -19,6 +19,9 @@ namespace Telemachus
         {
             if (!HighLogic.LoadedSceneIsFlight) return 5;
             if (FlightDriver.Pause) return 1;
+            // FORK: cs03 -- CustomCodeDoc/change-sets/cs03-partless-power-check.md
+            // Partless: there is no antenna to power, switch on or find
+            if (TelemachusBehaviour.IsPartless) return 0;
             if (!TelemachusPowerDrain.IsAnyActive) return 2;
             if (!TelemachusPowerDrain.IsAnyToggled) return 3;
             if (!VesselChangeDetector.hasTelemachusPart) return 4;

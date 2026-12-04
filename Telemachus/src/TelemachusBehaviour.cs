@@ -39,6 +39,13 @@ namespace Telemachus
 
         private static bool isPartless = false;
 
+        // FORK: cs03 -- CustomCodeDoc/change-sets/cs03-partless-power-check.md
+        public static bool IsPartless => isPartless;
+
+        // FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md
+        // Read-only until the config is read: no command runs before READONLY says so
+        public static bool ReadOnly { get; private set; } = true;
+
         static public string getServerPrimaryIPAddress()
         {
             return serverConfig.ValidIpAddresses.First().ToString();
@@ -188,6 +195,11 @@ namespace Telemachus
             isPartless = config.GetValue<int>("PARTLESS") != 0;
             PluginLogger.print("Partless:" + isPartless);
 
+            // FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md
+            // Commands (actions) are refused unless READONLY is 0; a config without the key is read-only
+            ReadOnly = config.GetValue<int>("READONLY", 1) != 0;
+            PluginLogger.print("Read only:" + ReadOnly);
+
             // Comma-separated browser origins permitted to read responses cross-origin.
             string originsRaw = config.GetValue<string>("ALLOWED_ORIGINS");
             if (!string.IsNullOrEmpty(originsRaw))
@@ -241,7 +253,9 @@ namespace Telemachus
 
                 foreach (var client in webServer.WebSocketServices["/datalink"].Sessions.Sessions.OfType<KSPWebSocketService>())
                 {
-                    if (client.UpdateRequired(Time.time))
+                    // FORK: cs04 -- CustomCodeDoc/change-sets/cs04-feed-real-time.md
+                    // Real time, so the feed keeps its rate while the game is paused or slowed
+                    if (client.UpdateRequired(Time.unscaledTime))
                     {
                         client.SendDataUpdate();
                     }

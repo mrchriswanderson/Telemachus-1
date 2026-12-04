@@ -45,6 +45,16 @@ namespace Telemachus.DocGen
             });
         }
 
+        // FORK: cs01 -- CustomCodeDoc/change-sets/cs01-schema-source-path.md
+        // Keep the source path from "Telemachus/src/" on. The schema is served to anyone who asks (a.schema), so an
+        // absolute path would publish the builder's user and folder names.
+        private static string RelativeSource(string path)
+        {
+            var p = path.Replace('\\', '/');
+            var i = p.LastIndexOf("/Telemachus/src/");
+            return i >= 0 ? p.Substring(i + 1) : System.IO.Path.GetFileName(p);
+        }
+
         private static TelemetryEntry? ExtractEntry(GeneratorAttributeSyntaxContext ctx)
         {
             var method = ctx.TargetSymbol as IMethodSymbol;
@@ -80,7 +90,8 @@ namespace Telemachus.DocGen
                 DeprecatedMessage = GetNamedString(named, "DeprecatedMessage"),
                 Formatter = GetNamedString(named, "Formatter"),
                 DeclaringClass = method.ContainingType?.Name ?? "",
-                SourceFile = method.Locations.FirstOrDefault()?.SourceTree?.FilePath ?? ""
+                // FORK: cs01 -- CustomCodeDoc/change-sets/cs01-schema-source-path.md
+                SourceFile = RelativeSource(method.Locations.FirstOrDefault()?.SourceTree?.FilePath ?? "")
             };
         }
 

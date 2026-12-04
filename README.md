@@ -17,6 +17,9 @@
 
 A KSP plugin that exposes live telemetry data over HTTP and WebSocket, letting you build external dashboards, flight instruments, and ground control applications for your vessels.
 
+<!-- FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md -->
+> **This is a fork of [TeaGuild/Telemachus-1](https://github.com/TeaGuild/Telemachus-1).** It is read-only by default: telemetry streams as usual, but commands (staging, throttle, time warp, quicksave and the rest) are refused until `READONLY` is set to `0` (see [Read-only mode](#read-only-mode)). What the fork changes, and why, is in [`CustomCodeDoc/`](CustomCodeDoc/README.md).
+
 ---
 
 ## Features
@@ -74,6 +77,17 @@ List the origins permitted to read cross-origin in `ALLOWED_ORIGINS` in `PluginD
 Comma-separated `scheme://host[:port]` entries — match exactly what the browser sends in the `Origin` header. Trailing slashes and empty entries are stripped. Empty list (the default) preserves the historical behaviour of never sending CORS headers, so existing setups are untouched.
 
 When a matching `Origin` arrives, Telemachus echoes it back in `Access-Control-Allow-Origin` (with `Vary: Origin`) rather than wildcarding, and responds 204 to the standard OPTIONS preflight. Non-allowlisted origins get no CORS header and the browser blocks the response by default.
+
+<!-- FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md -->
+### Read-only mode
+
+Telemachus can be a viewer only: every value can be read, but no command runs. Set `READONLY` in `PluginData/Telemachus/config.xml`:
+
+```xml
+<int name="READONLY">1</int>
+```
+
+`1` (and a config without the key) refuses every command — any API entry marked as an action, and every entry a plugin registers, since a plugin's entries do not say which are commands — from the web UI, the WebSocket and the HTTP routes alike. A refused command answers `Cannot run <key>; Telemachus is read-only ...` (HTTP 403 on `/api/<key>`). `0` allows commands, as before. The setting is read when the game starts.
 
 ---
 

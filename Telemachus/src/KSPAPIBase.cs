@@ -65,6 +65,11 @@ namespace Telemachus
                 process(name, out APIEntry apiEntry);
                 if (apiEntry == null) return null;
 
+                // FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md
+                // Read-only: a command (an action) is refused, from every page, socket and route
+                if (TelemachusBehaviour.ReadOnly && (apiEntry.isAction || apiEntry is ActionAPIEntry))
+                    throw new CommandRefused(apistring, "Telemachus is read-only (READONLY in config.xml)");
+
                 // Can we run this variable at the moment?
                 if (!apiEntry.alwaysEvaluable && !cleanFlightMode)
                 {
@@ -85,6 +90,11 @@ namespace Telemachus
                 var pluginAPI = _manager.GetAPIDelegate(name);
                 // If no entry, just continue the throwing of the exception
                 if (pluginAPI == null) throw;
+
+                // FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md
+                // A plugin's entries do not say which are commands, so read-only refuses them all
+                if (TelemachusBehaviour.ReadOnly)
+                    throw new CommandRefused(apistring, "Telemachus is read-only (READONLY in config.xml), and a plugin's entries may be commands");
 
                 // We found an API entry! Let's use that.
                 return pluginAPI(data.vessel, data.args.ToArray());
@@ -123,6 +133,19 @@ namespace Telemachus
             {
 
             }
+        }
+
+        // FORK: cs02 -- CustomCodeDoc/change-sets/cs02-read-only.md
+        public class CommandRefused : InvalidOperationException
+        {
+            public CommandRefused(string apiString, string reason)
+                : base("Cannot run " + apiString + "; " + reason)
+            {
+
+            }
+
+            // The data link and the socket report errors with ToString(): the reason alone, no stack trace
+            public override string ToString() => Message;
         }
 
         protected List<DataLinkHandler> APIHandlers = new();

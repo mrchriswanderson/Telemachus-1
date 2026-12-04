@@ -114,7 +114,8 @@ namespace Telemachus
         {
             // Don't do anything if we are e.g. still awaiting data to be fully set
             if (!readyToSend) return;
-            lastUpdate = UnityEngine.Time.time;
+            // FORK: cs04 -- CustomCodeDoc/change-sets/cs04-feed-real-time.md
+            lastUpdate = UnityEngine.Time.unscaledTime;
 
             // Grab all of the variables at once
             string[] allVariables;
